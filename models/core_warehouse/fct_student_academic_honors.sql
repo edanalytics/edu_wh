@@ -4,7 +4,7 @@
 {{
   config(
     post_hook=[
-        "alter table {{ this }} add primary key (k_student_xyear, school_year, k_lea, k_school, academic_honor_category_code, honor_award_date)",
+        "alter table {{ this }} add primary key (k_student_xyear, school_year, k_lea, k_school, honor_description, academic_honor_category_code, honor_award_date)",
         "alter table {{ this }} add constraint fk_{{ this.name }} foreign key (k_student_academic_record) references {{ ref('fct_student_academic_record') }}",
     ]
   )
@@ -44,7 +44,7 @@ joined_academic_honors as (
       stg_academic_honors.evidence_statement,
       stg_academic_honors.image_url,
       stg_academic_honors.issuer_name,
-      stg_academic_honors.issuer_origin_url,
+      stg_academic_honors.issuer_origin_url
       {# add any extension columns configured from stg_ef3__student_academic_records__academic_honors #}
       {{ edu_edfi_source.extract_extension(model_name='stg_ef3__student_academic_records__academic_honors', flatten=False) }}
     from stg_academic_honors
@@ -74,11 +74,11 @@ dedupe_academic_honors as (
      {{
             dbt_utils.deduplicate(
                 relation='joined_with_xwalk',
-                partition_by='k_student_xyear, school_year, k_lea, k_school, academic_honor_category_code, honor_award_date',
+                partition_by='k_student_xyear, school_year, k_lea, k_school, honor_description, academic_honor_category_code, honor_award_date',
                 order_by = "sort_index nulls last" if xwalk_academic_term_enabled else "academic_term"
             )
         }}
 )
-select {{ edu_edfi_source.star('dedupe_academic_honors', except=['academic_term'])}}
+select {{ edu_edfi_source.star('dedupe_academic_honors', except=['academic_term', 'sort_index'])}}
 from dedupe_academic_honors
 order by tenant_code, k_student

@@ -10,8 +10,8 @@ models:
         Represents academic honors associated with student academic records.
 
       ##### Primary Key:
-      `k_student_xyear, school_year, k_lea, k_school, academic_honor_category_code, honor_award_date` -- There is one record
-      per student, school, year, honor type and award date. `k_student` is not part of the primary key
+      `k_student_xyear, school_year, k_lea, k_school, honor_description, academic_honor_category_code, honor_award_date` -- There is one record
+      per student, school, year, honor type, honor result, and award date. `k_student` is not part of the primary key
       because it will be null for historical student records where the student is not in dim_student.
 
       {{ doc(var('edu:custom_docs:fct_student_academic_honors')) if var('edu:custom_docs:fct_student_academic_honors', '') }}
@@ -27,6 +27,7 @@ models:
               - school_year
               - k_lea
               - k_school
+              - honor_description
               - academic_honor_category_code
               - honor_award_date
 
