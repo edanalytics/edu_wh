@@ -1,16 +1,15 @@
 # Unreleased
-- add `fct_student_academic_honors` model to track information about academic honors associated with student academic records.
 ## New features
 ## Under the hood
 ## Fixes
 
 # edu_wh v0.7.4
 ## New features
-## Changes
+- Added `fct_student_academic_honors`, a new fact table for academic honors associated with student academic records. It has one row per student, school, year, honor type, honor result, and award date.
 ## Under the hood
 - Raised the minimum required dbt version to `1.10.8` and allowed dbt v2 (`require-dbt-version: [">=1.10.8", "<3.0.0"]`). Projects on dbt `1.10.5` to `1.10.7` need to upgrade dbt before installing this release.
+- Raised the required `edu_edfi_source` version to `[">=0.7.4", "<0.8.0"]`, since `0.7.4` is the first `edu_edfi_source` release that allows dbt v2.
 - Removed the deprecated `target-path` setting from `dbt_project.yml`. It was set to the default (`target`), so compiled output still goes to the same place.
-## Fixes
 
 # edu_wh v0.7.3
 ## Under the hood
