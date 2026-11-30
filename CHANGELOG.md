@@ -1,5 +1,9 @@
 # Unreleased
 ## New features
+- Added `economic_disadvantage` and `gender_identity` to `dim_candidate` to support DS 6.0+. Requires the corresponding `edu_edfi_source` update.
+
+## Changes
+- Removed `is_economic_disadvantaged` and `gender` from `dim_candidate` because their underlying Ed-Fi fields were renamed in DS 6.0. Use `economic_disadvantage` and `gender_identity` instead.
 ## Under the hood
 ## Fixes
 

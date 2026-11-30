@@ -45,11 +45,13 @@ models:
       - name: birth_international_province
       - name: date_entered_us
       - name: displacement_status
-      - name: is_economic_disadvantaged
+      - name: economic_disadvantage
+        description: "The candidate's economic disadvantage status, as a descriptor code value."
       - name: is_first_generation_student
       - name: has_hispanic_latino_ethnicity
       - name: is_multiple_birth
-      - name: gender
+      - name: gender_identity
+        description: "The gender the candidate identifies themselves as."
       - name: sex
       - name: birth_sex
       - name: birth_state
