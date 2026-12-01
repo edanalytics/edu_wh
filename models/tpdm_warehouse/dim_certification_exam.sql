@@ -17,6 +17,8 @@ with stg_exam as (
 formatted as (
     select
         stg_exam.k_certification_exam,
+        stg_exam.k_lea,
+        stg_exam.k_school,
         stg_exam.tenant_code,
         stg_exam.school_year,
         stg_exam.certification_exam_id,
@@ -24,7 +26,9 @@ formatted as (
         stg_exam.certification_exam_title,
         stg_exam.certification_exam_type,
         stg_exam.effective_date,
-        stg_exam.end_date
+        stg_exam.end_date,
+        stg_exam.ed_org_id,
+        stg_exam.ed_org_type
     from stg_exam
 )
 select * from formatted
