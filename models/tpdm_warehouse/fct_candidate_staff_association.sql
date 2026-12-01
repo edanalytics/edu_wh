@@ -20,6 +20,7 @@ joined as (
         stg_candidate_staff_association.tenant_code,
         stg_candidate_staff_association.api_year,
         stg_candidate_staff_association.begin_date,
+        stg_candidate_staff_association.end_date,
         stg_candidate_staff_association.staff_to_candidate_relationship
         {{ edu_edfi_source.extract_extension(model_name='stg_tpdm__candidate_relationship_to_staff_associations', flatten=False) }}
     from stg_candidate_staff_association

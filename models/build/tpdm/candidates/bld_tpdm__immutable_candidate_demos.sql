@@ -41,7 +41,7 @@ joined as (
         stg_candidate.personal_title_prefix,
         stg_candidate.preferred_first_name,
         stg_candidate.preferred_last_name,
-        stg_candidate.gender,
+        stg_candidate.gender_identity,
         candidate_races.race_ethnicity,
         candidate_races.race_array,
         candidate_races.has_hispanic_latino_ethnicity
