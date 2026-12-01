@@ -3,10 +3,11 @@
      bare key (null value)  → groups all passing transcripts by dim_course.<key>
      {field, filter}        → groups transcripts matching `filter` by dim_course.<field>, named by the key
    Extend with partner-specific dim_course fields or transcript-level cuts (e.g. honors, CTE). #}
-{% set credit_dimensions = var('edu:course:credit_dimensions', {'academic_subject': none}) %}
+{%- set credit_dimensions = var('edu:course:credit_dimensions', {'academic_subject': none}) -%}
+{%- set transcript_source = var('edu:course:cumulatives_source', 'fct_course_transcripts') -%}
 
-with fct_course_transcripts as (
-    select * from {{ ref('fct_course_transcripts') }}
+with course_transcripts as (
+    select * from {{ ref(transcript_source) }}
 ),
 
 dim_course as (
@@ -23,9 +24,9 @@ annual_credits as (
     {% set filter_expr = (dim_config or {}).get('filter', none) %}
 
     select
-        fct_course_transcripts.k_student_xyear,
-        fct_course_transcripts.tenant_code,
-        fct_course_transcripts.school_year,
+        course_transcripts.k_student_xyear,
+        course_transcripts.tenant_code,
+        course_transcripts.school_year,
         '{{ dim_name }}' as subject_type,
         -- grouping() = 1 on rollup rows; distinguishes them from courses with a genuine NULL subject
         {# TODO: decide if 'subject' is correct naming, or if we should broaden to credits_agg_type? #}
@@ -34,23 +35,23 @@ annual_credits as (
             coalesce(dim_course.{{ field }}, 'Unknown Subject'),
             'All Subjects'
         ) as course_subject,
-        sum(fct_course_transcripts.earned_credits) as credits_earned
-    from fct_course_transcripts
+        sum(course_transcripts.earned_credits) as credits_earned
+    from course_transcripts
     join dim_course
-        on fct_course_transcripts.k_course = dim_course.k_course
-    where fct_course_transcripts.course_attempt_result in ('{{ var("edu:course_transcripts:passing_results", ["P"]) | join("', '") }}')
+        on course_transcripts.k_course = dim_course.k_course
+    where course_transcripts.course_attempt_result in ('{{ var("edu:course_transcripts:passing_results", ["P"]) | join("', '") }}')
     {% if filter_expr %}  and {{ filter_expr }}{% endif %}
     group by grouping sets (
         (
-            fct_course_transcripts.k_student_xyear,
-            fct_course_transcripts.tenant_code,
-            fct_course_transcripts.school_year,
+            course_transcripts.k_student_xyear,
+            course_transcripts.tenant_code,
+            course_transcripts.school_year,
             dim_course.{{ field }}
         ),
         (
-            fct_course_transcripts.k_student_xyear,
-            fct_course_transcripts.tenant_code,
-            fct_course_transcripts.school_year
+            course_transcripts.k_student_xyear,
+            course_transcripts.tenant_code,
+            course_transcripts.school_year
         )
     )
 
@@ -67,7 +68,7 @@ spine as (
     select sy.k_student_xyear, sy.tenant_code, sy.school_year, sd.subject_type, sd.course_subject
     from (
         select distinct k_student_xyear, tenant_code, school_year
-        from fct_course_transcripts
+        from course_transcripts
     ) as sy
     join (
         select k_student_xyear, tenant_code, subject_type, course_subject, min(school_year) as first_school_year

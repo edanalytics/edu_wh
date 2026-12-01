@@ -1,5 +1,7 @@
+{%- set transcript_source = var('edu:course:cumulatives_source', 'fct_course_transcripts') -%}
+
 with course_transcripts as (
-    select * from {{ ref('fct_course_transcripts') }}
+    select * from {{ ref(transcript_source) }}
 ),
 
 dim_course as (
