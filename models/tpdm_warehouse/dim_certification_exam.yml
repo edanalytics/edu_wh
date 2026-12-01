@@ -19,6 +19,10 @@ models:
         description: Generated primary key from `certificationExamIdentifier`and `namespace`
         tests: 
           - unique
+      - name: k_lea
+        description: Association to the LEA that offers the certification exam. Null when the exam is offered by another type of education organization (for example, a state agency).
+      - name: k_school
+        description: Association to the school that offers the certification exam. Null when the exam is offered by another type of education organization.
       - name: tenant_code
         description: Code defining the Tenant (may be an LEA, SEA, etc.) of the Ed-Fi ODS from which this record was pulled
       - name: school_year
@@ -29,3 +33,7 @@ models:
         description: Certification exam ID.
       - name: namespace
         description: Namespace for the certiifcation exam.
+      - name: ed_org_id
+        description: The identifier for the educational organization that offers the certification exam.
+      - name: ed_org_type
+        description: The type of educational organization that offers the certification exam.

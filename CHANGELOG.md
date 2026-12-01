@@ -1,11 +1,13 @@
 # Unreleased
 ## New features
 - Added `economic_disadvantage` and `gender_identity` to `dim_candidate` to support DS 6.0+. Requires the corresponding `edu_edfi_source` update.
+- Added `k_lea`, `k_school`, `ed_org_id`, and `ed_org_type` to `dim_certification_exam` for the education organization that offers the exam (new in DS 6.0), matching how `dim_program` and other dimensions expose their education organization.
 
 ## Changes
 - Removed `is_economic_disadvantaged` and `gender` from `dim_candidate` because their underlying Ed-Fi fields were renamed in DS 6.0. Use `economic_disadvantage` and `gender_identity` instead.
 ## Under the hood
 ## Fixes
+- Added `end_date` to `fct_candidate_staff_association`. It was already documented in the model's YAML but wasn't being selected.
 
 # edu_wh v0.7.4
 ## New features
