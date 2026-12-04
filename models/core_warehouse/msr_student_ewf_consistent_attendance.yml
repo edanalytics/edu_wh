@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2022 Education Analytics
+# SPDX-License-Identifier: MPL-2.0
+
+version: 2
+
+unit_tests:
+  - name: test_ewf_consistent_attendance_boundaries
+    description: >
+      One invented record per boundary. The enrollment floor is more than 30 days, consistent is more than 90 percent,
+      satisfactory is more than 95 percent, and the rate is unrounded.
+    model: msr_student_ewf_consistent_attendance
+    given:
+      - input: ref('msr_student_cumulative_attendance')
+        rows:
+          - {k_student: s_floor_30, k_school: a, school_year: 2025, days_enrolled: 30, days_attended: 30}
+          - {k_student: s_floor_31, k_school: a, school_year: 2025, days_enrolled: 31, days_attended: 31}
+          - {k_student: s_at_90, k_school: a, school_year: 2025, days_enrolled: 100, days_attended: 90}
+          - {k_student: s_just_over_90, k_school: a, school_year: 2025, days_enrolled: 25000, days_attended: 22501}
+          - {k_student: s_at_95, k_school: a, school_year: 2025, days_enrolled: 100, days_attended: 95}
+          - {k_student: s_at_95_5, k_school: a, school_year: 2025, days_enrolled: 200, days_attended: 191}
+    expect:
+      rows:
+        - {k_student: s_floor_30, meets_ewf_enrollment_threshold: false, is_consistent_attendance: null, is_satisfactory_attendance: null, is_at_risk_attendance: null, ewf_attendance_category: null}
+        - {k_student: s_floor_31, meets_ewf_enrollment_threshold: true, is_consistent_attendance: true, is_satisfactory_attendance: true, is_at_risk_attendance: false, ewf_attendance_category: Satisfactory}
+        - {k_student: s_at_90, meets_ewf_enrollment_threshold: true, is_consistent_attendance: false, is_satisfactory_attendance: false, is_at_risk_attendance: false, ewf_attendance_category: Not Consistent}
+        - {k_student: s_just_over_90, meets_ewf_enrollment_threshold: true, is_consistent_attendance: true, is_satisfactory_attendance: false, is_at_risk_attendance: true, ewf_attendance_category: At Risk}
+        - {k_student: s_at_95, meets_ewf_enrollment_threshold: true, is_consistent_attendance: true, is_satisfactory_attendance: false, is_at_risk_attendance: true, ewf_attendance_category: At Risk}
+        - {k_student: s_at_95_5, meets_ewf_enrollment_threshold: true, is_consistent_attendance: true, is_satisfactory_attendance: true, is_at_risk_attendance: false, ewf_attendance_category: Satisfactory}
+
+models:
+  - name: msr_student_ewf_consistent_attendance
+    description: >
+      Education-to-Workforce (E-W) consistent attendance indicator, one row per student, school and school year.
+      A record meets the indicator when the student was enrolled more than 30 school days at the school and was present
+      for more than 90 percent of those days. Records above 90 percent split into At Risk (more than 90, up to 95 percent)
+      and Satisfactory (more than 95 percent). A student who changes schools is judged separately at each school.
+      Built on msr_student_cumulative_attendance, so enrolled and present days follow its definitions.
+    config:
+      tags: ['core']
+      meta:
+        semantic_metrics:
+          - name: consistent_attendance_rate
+            expr: count_if(msr_student_ewf_consistent_attendance.is_consistent_attendance) / nullif(count(msr_student_ewf_consistent_attendance.is_consistent_attendance), 0)
+            comment: >
+              E-W consistent attendance rate. The share of student school records enrolled more than 30 school days that were
+              present for more than 90 percent of enrolled days. A value from 0 to 1. This is a share of students, not an
+              average attendance rate.
+            synonyms: ['consistent attendance rate', 'E-W consistent attendance rate', 'percent of students with consistent attendance']
+          - name: satisfactory_attendance_rate
+            expr: count_if(msr_student_ewf_consistent_attendance.is_satisfactory_attendance) / nullif(count(msr_student_ewf_consistent_attendance.is_satisfactory_attendance), 0)
+            comment: >
+              E-W satisfactory attendance rate. The share of student school records enrolled more than 30 school days that
+              were present for more than 95 percent of enrolled days. A value from 0 to 1.
+            synonyms: ['E-W satisfactory attendance rate', 'E-W percent of students with satisfactory attendance']
+          - name: at_risk_attendance_rate
+            expr: count_if(msr_student_ewf_consistent_attendance.is_at_risk_attendance) / nullif(count(msr_student_ewf_consistent_attendance.is_at_risk_attendance), 0)
+            comment: >
+              E-W at risk attendance rate. The share of student school records enrolled more than 30 school days that were
+              present for more than 90 and up to 95 percent of enrolled days. A value from 0 to 1.
+            synonyms: ['E-W at risk attendance rate', 'E-W percent of students at risk']
+          - name: consistent_attendance_count
+            expr: count_if(msr_student_ewf_consistent_attendance.is_consistent_attendance)
+            comment: Number of student school records that meet the E-W consistent attendance indicator.
+            synonyms: ['number of students with consistent attendance']
+          - name: ewf_eligible_record_count
+            expr: count(msr_student_ewf_consistent_attendance.is_consistent_attendance)
+            comment: >
+              Number of student school records enrolled more than 30 school days, the denominator of every E-W attendance rate.
+            synonyms: ['E-W eligible students', 'students meeting the E-W enrollment minimum']
+
+    constraints:
+      - type: primary_key
+        columns: [k_student, k_school, school_year]
+      - type: foreign_key
+        name: fk__msr_student_ewf_consistent_attendance__k_student
+        columns: [k_student]
+        to: ref('dim_student')
+        to_columns: [k_student]
+      - type: foreign_key
+        name: fk__msr_student_ewf_consistent_attendance__k_school
+        columns: [k_school]
+        to: ref('dim_school')
+        to_columns: [k_school]
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [k_student, k_school, school_year]
+
+    columns:
+      - name: k_student
+        description: Unique identifier for a student in a particular year.
+        data_tests:
+          - not_null
+      - name: k_student_xyear
+        description: Unique identifier for a student across all years the student is present in the data.
+      - name: k_school
+        description: Unique identifier for a school.
+        data_tests:
+          - not_null
+      - name: school_year
+        description: "{{ doc('school_year_source_reference') }}"
+        data_tests:
+          - not_null
+      - name: tenant_code
+        description: The tenant associated with the record.
+      - name: days_enrolled
+        description: Number of school days the student was enrolled at the school in the school year.
+      - name: days_attended
+        description: Number of school days the student was present at the school in the school year.
+      - name: meets_ewf_enrollment_threshold
+        description: >
+          True when the student was enrolled more than 30 school days at the school, the E-W minimum. Records where this is
+          false have null E-W flags and are left out of every E-W rate. Not the same as meets_enrollment_threshold on
+          msr_student_cumulative_attendance, which uses the implementation chronic absence minimum.
+        config:
+          meta:
+            type: dimension
+      - name: ewf_attendance_rate
+        description: >
+          Percent of enrolled days the student was present, from 0 to 100, unrounded. days_attended / days_enrolled * 100.
+          Use the E-W flags or metrics to count students, not an average of this rate.
+      - name: is_consistent_attendance
+        description: >
+          E-W consistent attendance flag. True when the student was present for more than 90 percent of enrolled days,
+          false when 90 percent or less, and null when enrolled 30 school days or fewer. The share of students meeting the
+          indicator is count of true divided by count of non-null. Uses the fixed E-W rules, which can differ from the
+          chronic absence threshold and enrollment minimum configured for this implementation.
+        config:
+          meta:
+            type: dimension
+            synonyms: ['consistent attendance', 'met the consistent attendance indicator', 'E-W attendance indicator']
+      - name: is_satisfactory_attendance
+        description: >
+          E-W satisfactory attendance flag. True when the student was present for more than 95 percent of enrolled days,
+          false otherwise, and null when enrolled 30 school days or fewer. Uses the fixed E-W rules, not any local absentee
+          or attendance categories.
+        config:
+          meta:
+            type: dimension
+            synonyms: ['E-W satisfactory attendance']
+      - name: is_at_risk_attendance
+        description: >
+          E-W at risk attendance flag. True when the student was present for more than 90 and up to 95 percent of enrolled
+          days, false otherwise, and null when enrolled 30 school days or fewer. Uses the fixed E-W rules, not any local
+          absentee or attendance categories.
+        config:
+          meta:
+            type: dimension
+            synonyms: ['E-W at risk attendance']
+      - name: ewf_attendance_category
+        description: >
+          E-W attendance band: Satisfactory (more than 95 percent present), At Risk (more than 90, up to 95 percent), or
+          Not Consistent (90 percent or less). Null when enrolled 30 school days or fewer. Consistent attendance is
+          Satisfactory plus At Risk.
+        config:
+          meta:
+            synonyms: ['E-W attendance band', 'E-W attendance level']
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Satisfactory', 'At Risk', 'Not Consistent']
