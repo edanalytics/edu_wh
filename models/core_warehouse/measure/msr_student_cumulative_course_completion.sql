@@ -21,7 +21,8 @@ final as (
     from course_transcripts
     join dim_course
         on course_transcripts.k_course = dim_course.k_course
-    where course_transcripts.earned_credits > 0
+    -- Count full credit earned as course completion
+    where course_transcripts.earned_credits >= course_transcripts.attempted_credits
     group by 1, 2, 3
 
 )
