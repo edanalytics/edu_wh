@@ -39,7 +39,7 @@ annual_credits as (
     from fct_course_transcripts
     join dim_course
         on fct_course_transcripts.k_course = dim_course.k_course
-    where {% if filter_expr %}{{ filter_expr }}{% endif %}
+    {% if filter_expr %}where {{ filter_expr }}{% endif %}
     group by grouping sets (
         (
             fct_course_transcripts.k_student_xyear,
