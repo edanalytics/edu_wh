@@ -21,7 +21,7 @@ final as (
     from course_transcripts
     join dim_course
         on course_transcripts.k_course = dim_course.k_course
-    where course_transcripts.course_attempt_result in ('{{ var("edu:course_transcripts:passing_results", ["P"]) | join("', '") }}')
+    where course_transcripts.earned_credits > 0
     group by 1, 2, 3
 
 )
