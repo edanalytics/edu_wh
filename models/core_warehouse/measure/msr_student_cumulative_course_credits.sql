@@ -20,7 +20,7 @@ dim_course as (
 annual_credits as (
 
     {% for dim_name, dim_config in credit_dimensions.items() %}
-    {% set field = (dim_config or {}).get('field', dim_name) %}
+    {% set field = (dim_config or {}).get('field', 'dim_course.' + dim_name) %}
     {% set filter_expr = (dim_config or {}).get('filter', none) %}
 
     select
@@ -31,8 +31,8 @@ annual_credits as (
         -- grouping() = 1 on rollup rows; distinguishes them from courses with a genuine NULL subject
         {# TODO: decide if 'subject' is correct naming, or if we should broaden to credits_agg_type? #}
         iff(
-            grouping(dim_course.{{ field }}) = 0,
-            coalesce(dim_course.{{ field }}, 'Unknown Subject'),
+            grouping({{ field }}) = 0,
+            coalesce({{ field }}, 'Unknown Subject'),
             'All Subjects'
         ) as course_subject,
         sum(fct_course_transcripts.earned_credits) as credits_earned
@@ -45,7 +45,7 @@ annual_credits as (
             fct_course_transcripts.k_student_xyear,
             fct_course_transcripts.tenant_code,
             fct_course_transcripts.school_year,
-            dim_course.{{ field }}
+            {{ field }}
         ),
         (
             fct_course_transcripts.k_student_xyear,
