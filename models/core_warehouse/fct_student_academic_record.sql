@@ -12,7 +12,7 @@
 }}
 
 with stg_academic_record as (
-    select * from {{ ref('stg_ef3__student_academic_records') }}
+    select * from {{ ref('int_ef3__student_academic_records') }}
 ),
 dim_school as (
     select * from {{ ref('dim_school') }}

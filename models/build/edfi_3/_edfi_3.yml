@@ -7,9 +7,6 @@ models:
   - name: bld_ef3__attendance_sessions
     config:
       tags: ['core']
-  - name: bld_ef3__combine_gpas
-    config:
-      tags: ['core']
   - name: bld_ef3__school_calendar_windows
     config:
       tags: ['core']

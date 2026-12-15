@@ -13,7 +13,7 @@
 {% set xwalk_academic_term_enabled = var('edu:xwalk_academic_terms:enabled', False) %}
 
 with stg_academic_honors as (
-    select * from {{ ref('stg_ef3__student_academic_records__academic_honors') }}
+    select * from {{ ref('int_ef3__student_academic_records__academic_honors') }}
 ),
 stu_academic_records as (
     select * from {{ ref('fct_student_academic_record') }}
