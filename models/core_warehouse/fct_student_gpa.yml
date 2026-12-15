@@ -19,6 +19,12 @@ models:
       ##### Important Business Rules:
         `k_student` is an annualized student identifier, so it will be null unless there is a student record for the relevant school year.
 
+        When a school year is sent in more than one ODS, GPAs come from the newest API year that sent a non-null GPA
+        (`gpa_api_year`). That can be older than the API year `fct_student_academic_record` keeps, because a newer ODS
+        sometimes resends the academic record without its GPA. Each GPA keeps the `k_student_academic_record` from its own
+        source record, so `is_linked_to_academic_record` says whether that record is in `fct_student_academic_record`.
+        Rows with a null GPA value are not included.
+
       ##### Example Use Cases:
         To join to `dim_student` without dropping the records where `k_student` is null (i.e., those without `dim_student` data for the
         year of the GPA record), it is necessary to join on `k_student_xyear` and include some logic to determine which year of student 
@@ -38,11 +44,6 @@ models:
     constraints:
       - type: primary_key
         columns: [k_student_academic_record, gpa_type]
-      - type: foreign_key
-        name: fk__fct_student_gpa__k_student_academic_record
-        columns: [k_student_academic_record]
-        to: ref('fct_student_academic_record')
-        to_columns: [k_student_academic_record]
       - type: foreign_key
         name: fk__fct_student_gpa__k_student
         columns: [k_student]
@@ -69,3 +70,9 @@ models:
         description: Indicator of whether or not the Grade Point Average value is cumulative.
       - name: max_gpa_value
         description: The maximum value for the grade point average.
+      - name: gpa_api_year
+        description: The API year (ODS) this GPA came from, which is the newest API year that sent a non-null GPA for this student and school year.
+      - name: is_linked_to_academic_record
+        description: True when this GPA's `k_student_academic_record` is in `fct_student_academic_record`.
+        tests:
+          - not_null

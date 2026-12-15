@@ -1,5 +1,13 @@
 # Unreleased
 ## New features
+- Added `gpa_api_year` and `is_linked_to_academic_record` to `fct_student_gpa` to identify the GPA's source API year and whether its academic record exists in `fct_student_academic_record`.
+
+## Changes
+- Updated `fct_student_academic_record`, `fct_course_transcripts`, `fct_student_diploma`, and `fct_student_academic_honors` to use the new `int_ef3__` models in `edu_edfi_source`, preventing duplicates across ODS years. Academic records are kept from the newest API year per student and school year, and transcripts follow the selected records using the newest available transcript API year.
+- Updated `fct_student_gpa` to retain the newest non-null GPAs, even when their academic records are not retained in `fct_student_academic_record`.
+- Removed null GPA rows and the foreign key constraint from `fct_student_gpa` to `fct_student_academic_record`.
+- Removed `bld_ef3__combine_gpas` and moved its logic to `int_ef3__student_academic_records__gpas` in `edu_edfi_source`.
+- Updated the `diploma_record_duplicates` test to use `int_ef3__student_academic_records__diplomas`.
 ## Under the hood
 ## Fixes
 

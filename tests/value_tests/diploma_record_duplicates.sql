@@ -30,7 +30,7 @@ for a different deduplication rule.
     )
 }}
 with stg_diplomas as (
-    select * from {{ ref('stg_ef3__student_academic_records__diplomas') }}
+    select * from {{ ref('int_ef3__student_academic_records__diplomas') }}
 ),
 stu_academic_records as (
       select * from {{ ref('fct_student_academic_record') }}

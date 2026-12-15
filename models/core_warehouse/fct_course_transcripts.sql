@@ -16,7 +16,7 @@
 }}
 
 with course_transcripts as (
-    select * from {{ ref('stg_ef3__course_transcripts') }}
+    select * from {{ ref('int_ef3__course_transcripts') }}
 ),
 dim_course as (
     select * from {{ ref('dim_course') }}
