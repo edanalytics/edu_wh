@@ -111,14 +111,23 @@ vars:
 
   'edu:schools:custom_indicators': Null
 
-  # assessment_identifier values to include in msr_student_cumulative_assessment_score
-  # and msr_student_cumulative_objective_assessment_score; empty = all
+  # assessment_identifier values to include in msr_student_cumulative_assessment_score; empty = all
+  # (TODO: declared but not yet read by the model)
   'edu:assessment:assessment_identifiers': []
+  # assessment_identifier values whose objective assessments msr_student_cumulative_objective_assessment_score
+  # includes; empty = all
+  'edu:assessment:objective_assessment_identifiers': []
   # assessment_family values to include; empty = all; applied alongside assessment_identifiers
   'edu:assessment:assessment_families': []
   # superscores to compute in msr_student_superscore; dict keyed by assessment_identifier
   # each entry: {subscore_codes: [...], method: sum_of_max}
   'edu:assessment:superscores': {}
+  # score_names whose non-numeric values are labels (e.g. NCRC Bronze..Platinum, Cambridge a..e),
+  # kept in msr_student_cumulative_assessment_score.score_label: one row per label reached.
+  # empty = none; label_assessment_filter is SQL limiting which assessments, columns qualified
+  # as dim_assessment.<column>
+  'edu:assessment:label_score_names': []
+  'edu:assessment:label_assessment_filter': 'true'
 
   # gpa_type from fct_student_gpa to use in msr_student_cumulative_gpa; null = no filter (all types)
   'edu:gpa:gpa_type': ~
