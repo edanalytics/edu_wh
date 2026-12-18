@@ -1,4 +1,5 @@
 {%- set transcript_source = var('edu:course:cumulatives_source', 'fct_course_transcripts') -%}
+{%- set metadata_fields = var('edu:course:completion_metadata_fields', []) -%}
 
 with course_transcripts as (
     select * from {{ ref(transcript_source) }}
@@ -18,6 +19,9 @@ final as (
         -- metadata from the latest completion year
         max_by(course_transcripts.k_course, course_transcripts.school_year) as k_course__completed_year,
         max_by(dim_course.course_title, course_transcripts.school_year) as course_title__completed_year
+        {%- for field in metadata_fields %},
+        max_by(dim_course.{{ field }}, course_transcripts.school_year) as {{ field }}__completed_year
+        {%- endfor %}
     from course_transcripts
     join dim_course
         on course_transcripts.k_course = dim_course.k_course

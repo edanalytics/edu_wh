@@ -148,3 +148,9 @@ vars:
   #     filter: "coalesce(earned_credit_type in ('H','A'), false)"
   #     subject_field: "grad_credit_subject"
   'edu:course:transcript_grouping_fields': {}
+
+  # dim_course columns carried onto msr_student_cumulative_course_completion, as
+  # <column>__completed_year, from the latest year the course was completed (the
+  # same rule as course_title__completed_year). Partner-specific columns, such as a
+  # course catalog's prerequisite text, are added here
+  'edu:course:completion_metadata_fields': []
